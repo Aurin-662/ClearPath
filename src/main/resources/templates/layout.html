@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="page(title, content)">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" th:content="${_csrf.token}">
+    <meta name="csrf-header" th:content="${_csrf.headerName}">
+    <title th:text="${title + ' | ClearPath — KUET'}">ClearPath — KUET</title>
+    <link rel="icon" type="image/png" th:href="@{/assets/kuet-logo.png}">
+    <link rel="stylesheet" th:href="@{/assets/clearpath.css}">
+    <script defer th:src="@{/assets/forms.js}"></script>
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" th:href="@{/}">
+            <img class="brand-logo" th:src="@{/assets/kuet-logo.png}" alt="KUET Logo">
+            <span class="brand-text">
+                <strong class="brand-name">ClearPath</strong>
+                <span class="brand-sub">Khulna University of Engineering &amp; Technology</span>
+            </span>
+        </a>
+        <nav class="nav" aria-label="Main navigation">
+            <a class="nav-link" sec:authorize="isAnonymous()" th:href="@{/login}">Log in</a>
+            <a class="nav-link nav-link--primary" sec:authorize="isAnonymous()" th:href="@{/register}">Register</a>
+            <a class="nav-link" sec:authorize="hasRole('STUDENT')" th:href="@{/student}">My requests</a>
+            <a class="nav-link" sec:authorize="hasRole('OFFICER')" th:href="@{/officer}">Pending approvals</a>
+            <a class="nav-link" sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Administration</a>
+            <form class="nav-logout" sec:authorize="isAuthenticated()" method="post" th:action="@{/logout}">
+                <button class="btn btn--ghost" type="submit">Log out</button>
+            </form>
+        </nav>
+    </div>
+</header>
+<main class="container">
+    <p id="form-error" class="alert alert--error" role="alert" tabindex="-1" hidden></p>
+    <th:block th:replace="${content}"></th:block>
+</main>
+<footer class="footer">
+    <div class="footer-inner">
+        <img class="footer-logo" th:src="@{/assets/kuet-logo.png}" alt="">
+        <span>ClearPath · University No-Dues Clearance System · Khulna University of Engineering &amp; Technology (KUET)</span>
+    </div>
+</footer>
+</body>
+</html>
