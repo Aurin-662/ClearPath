@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('My requests', ~{::div#content})}">
+<div id="content">
+    <div class="page-header">
+        <div class="page-header-brand">
+            <img class="page-header-logo" th:src="@{/assets/kuet-logo.png}" alt="KUET Logo">
+            <div>
+                <h1>My clearance requests</h1>
+                <p>Submit a no-dues clearance request and follow departmental approvals in real time</p>
+            </div>
+        </div>
+        <span class="badge badge--hero">Student Portal</span>
+    </div>
+
+    <section class="section-block card" aria-labelledby="new-request">
+        <h2 class="section-title" id="new-request">New request</h2>
+        <form method="post" data-api th:action="@{/api/requests}">
+            <label>Send request to
+                <select name="departmentId" data-type="number">
+                    <option value="">All departments (full clearance)</option>
+                    <option th:each="department : ${departments}" th:value="${department.id}"
+                            th:text="${department.name}"></option>
+                </select>
+                <small>Choose one department to send this request only to them, or keep all departments for full clearance.</small>
+            </label>
+            <label>Reason for clearance
+                <textarea name="reason" rows="3" maxlength="1000"
+                          placeholder="For a department-specific request, describe what you need from that department."
+                          required></textarea>
+            </label>
+            <div class="button-row">
+                <button class="btn" type="submit">Submit request</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="section-block" aria-labelledby="history">
+        <h2 class="section-title" id="history">Request history</h2>
+        <p class="empty-state" th:if="${requests.isEmpty()}">
+            You have no clearance requests yet. Use the form above to submit your first request.
+        </p>
+        <article class="card" th:each="request : ${requests}">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title" th:text="|Request #${request.id}|">Request</h3>
+                    <div class="meta-row">
+                        <span>Submitted <time th:datetime="${request.submittedAt}" th:text="${request.submittedAt}"></time></span>
+                        <span th:if="${request.completedAt != null}">
+                            Closed <time th:datetime="${request.completedAt}" th:text="${request.completedAt}"></time>
+                        </span>
+                    </div>
+                </div>
+                <span class="badge" th:attr="data-status=${request.status}" th:text="${request.status}">STATUS</span>
+            </div>
+
+            <p class="reason-box" th:text="${request.reason}"></p>
+
+            <ol class="step-list">
+                <li class="step-item" th:each="step : ${request.steps}">
+                    <div class="step-item-head">
+                        <span class="step-dept" th:text="|${step.stepOrder}. ${step.departmentName}|">Approval step</span>
+                        <span class="badge" th:attr="data-status=${step.status}" th:text="${step.status}">PENDING</span>
+                    </div>
+                    <ul class="remark-list" th:if="${!step.remarks.isEmpty()}">
+                        <li th:each="remark : ${step.remarks}" th:text="${remark.message}"></li>
+                    </ul>
+                </li>
+            </ol>
+
+            <details th:if="${request.status.name() == 'SUBMITTED'}">
+                <summary>Edit or cancel</summary>
+                <form method="post" data-api data-method="PUT" th:action="@{/api/requests/{id}(id=${request.id})}">
+                    <label>Reason
+                        <textarea name="reason" rows="3" maxlength="1000" required
+                                  th:text="${request.reason}"></textarea>
+                    </label>
+                    <button class="btn" type="submit">Save reason</button>
+                </form>
+                <hr class="form-divider">
+                <form method="post" data-api data-method="DELETE" th:action="@{/api/requests/{id}(id=${request.id})}">
+                    <button class="btn btn--danger" type="submit">Cancel request</button>
+                </form>
+            </details>
+        </article>
+    </section>
+</div>
+</html>
