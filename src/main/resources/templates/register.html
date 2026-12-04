@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Register', ~{::section})}">
+<section class="auth-shell auth-shell--wide">
+    <div class="auth-card">
+        <div class="auth-brand">
+            <img th:src="@{/assets/kuet-logo.png}" alt="Khulna University of Engineering and Technology Logo">
+            <span class="uni-tag">KUET · Student Portal</span>
+            <h1>Register as a student</h1>
+            <p>Create your account to submit and track your university clearance</p>
+        </div>
+        <form method="post" data-api th:action="@{/api/auth/register}" th:attr="data-next=@{/login}">
+            <div class="form-grid">
+                <label>Full name
+                    <input name="fullName" autocomplete="name" maxlength="255" placeholder="e.g. Plabon Barua" required>
+                </label>
+                <label>Email
+                    <input name="email" type="email" autocomplete="email" maxlength="255" placeholder="name@stud.kuet.ac.bd" required>
+                </label>
+                <label>Roll number
+                    <input name="rollNo" maxlength="255" placeholder="e.g. 2007001" required>
+                </label>
+                <label>Student type
+                    <select name="studentType" required>
+                        <option value="">Choose a type</option>
+                        <option value="RESIDENT">Resident</option>
+                        <option value="NON_RESIDENT">Non-resident</option>
+                    </select>
+                </label>
+            </div>
+            <label style="margin-top: 0.9rem;">Password
+                <input name="password" type="password" autocomplete="new-password"
+                       minlength="8" maxlength="72" placeholder="Minimum 8 characters" required>
+            </label>
+            <button class="btn btn--full" type="submit">Register</button>
+        </form>
+        <div class="auth-footer">
+            Already registered? <a th:href="@{/login}">Log in here</a>
+        </div>
+    </div>
+</section>
+</html>
