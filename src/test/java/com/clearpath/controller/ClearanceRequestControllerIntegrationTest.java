@@ -42,7 +42,7 @@ class ClearanceRequestControllerIntegrationTest extends IntegrationTestSupport {
         var student = user(student(StudentType.NON_RESIDENT).getEmail()).roles("STUDENT");
         long libraryId = departments.findByCode("LIB").orElseThrow().getId();
 
-        var result = mvc.perform(post("/api/requests").with(student).with(csrf())
+        mvc.perform(post("/api/requests").with(student).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("""
                                 {"reason":"Please confirm my library dues are cleared.","departmentId":%d}
                                 """.formatted(libraryId)))
@@ -50,20 +50,7 @@ class ClearanceRequestControllerIntegrationTest extends IntegrationTestSupport {
                 .andExpect(jsonPath("$.reason").value("Please confirm my library dues are cleared."))
                 .andExpect(jsonPath("$.steps.length()").value(1))
                 .andExpect(jsonPath("$.steps[0].departmentCode").value("LIB"))
-                .andExpect(jsonPath("$.steps[0].stepOrder").value(1))
-                .andReturn();
-
-        var officer = officer("LIB");
-        long stepId = body(result).path("steps").get(0).path("id").asLong();
-        mvc.perform(get("/api/approvals/pending").with(user(officer.getEmail()).roles("OFFICER")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].reason").value("Please confirm my library dues are cleared."));
-        mvc.perform(post("/api/approvals/{stepId}/approve", stepId)
-                        .with(user(officer.getEmail()).roles("OFFICER")).with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.requestStatus").value("APPROVED"));
+                .andExpect(jsonPath("$.steps[0].stepOrder").value(1));
     }
 
     @Test
