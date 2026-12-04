@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Administration', ~{::div#content})}">
+<div id="content">
+    <div class="page-header">
+        <div class="page-header-brand">
+            <img class="page-header-logo" th:src="@{/assets/kuet-logo.png}" alt="KUET Logo">
+            <div>
+                <h1>Administration</h1>
+                <p>Manage KUET clearance departments, user accounts, roles, and system metrics</p>
+            </div>
+        </div>
+        <span class="badge badge--hero">Admin Console</span>
+    </div>
+
+    <section class="section-block" aria-labelledby="stats">
+        <h2 class="section-title" id="stats">Statistics</h2>
+        <dl class="stats-grid">
+            <div class="stat-card">
+                <dt>Users</dt>
+                <dd th:text="${stats.users}">0</dd>
+            </div>
+            <div class="stat-card">
+                <dt>Departments</dt>
+                <dd th:text="${stats.departments}">0</dd>
+            </div>
+            <div class="stat-card">
+                <dt>Clearance requests</dt>
+                <dd th:text="${stats.requests}">0</dd>
+            </div>
+        </dl>
+        <ul class="status-pills">
+            <li th:each="count : ${stats.requestsByStatus}">
+                <span class="badge" th:attr="data-status=${count.key}" th:text="|${count.key} · ${count.value}|"></span>
+            </li>
+        </ul>
+    </section>
+
+    <section class="section-block" aria-labelledby="departments">
+        <h2 class="section-title" id="departments">Departments</h2>
+        <details>
+            <summary>Add department</summary>
+            <form method="post" data-api th:action="@{/api/departments}">
+                <div class="form-grid">
+                    <th:block th:replace="~{admin :: departmentFields(null)}"></th:block>
+                </div>
+                <div class="button-row">
+                    <button class="btn" type="submit">Add department</button>
+                </div>
+            </form>
+        </details>
+        <details th:each="department : ${departments}">
+            <summary th:text="|${department.code} · ${department.name}|"></summary>
+            <form method="post" data-api data-method="PUT"
+                  th:action="@{/api/departments/{id}(id=${department.id})}">
+                <div class="form-grid">
+                    <th:block th:replace="~{admin :: departmentFields(${department})}"></th:block>
+                </div>
+                <div class="button-row">
+                    <button class="btn" type="submit">Save department</button>
+                </div>
+            </form>
+            <hr class="form-divider">
+            <form method="post" data-api data-method="DELETE"
+                  th:action="@{/api/departments/{id}(id=${department.id})}">
+                <button class="btn btn--danger" type="submit">Delete department</button>
+            </form>
+        </details>
+    </section>
+
+    <section class="section-block" aria-labelledby="users">
+        <h2 class="section-title" id="users">Users</h2>
+        <details>
+            <summary>Add user</summary>
+            <form method="post" data-api th:action="@{/api/admin/users}">
+                <div class="form-grid">
+                    <th:block th:replace="~{admin :: identity(null)}"></th:block>
+                    <th:block th:replace="~{admin :: role(null)}"></th:block>
+                    <th:block th:replace="~{admin :: profile(null)}"></th:block>
+                </div>
+                <div class="button-row">
+                    <button class="btn" type="submit">Add user</button>
+                </div>
+            </form>
+        </details>
+        <details th:each="user : ${users}">
+            <summary th:text="|${user.fullName} · ${user.email} · ${user.roles}|"></summary>
+            <form method="post" data-api data-method="PUT"
+                  th:action="@{/api/admin/users/{id}(id=${user.id})}">
+                <div class="form-grid">
+                    <th:block th:replace="~{admin :: identity(${user})}"></th:block>
+                    <th:block th:replace="~{admin :: profile(${user})}"></th:block>
+                </div>
+                <div class="button-row">
+                    <button class="btn" type="submit">Save user</button>
+                </div>
+            </form>
+            <hr class="form-divider">
+            <form method="post" data-api data-method="PATCH"
+                  th:action="@{/api/admin/users/{id}/role(id=${user.id})}">
+                <div class="form-grid">
+                    <th:block th:replace="~{admin :: role(${user})}"></th:block>
+                    <th:block th:replace="~{admin :: profile(${user})}"></th:block>
+                </div>
+                <div class="button-row">
+                    <button class="btn btn--secondary" type="submit">Change role</button>
+                </div>
+            </form>
+            <hr class="form-divider">
+            <form method="post" data-api data-method="DELETE"
+                  th:action="@{/api/admin/users/{id}(id=${user.id})}">
+                <button class="btn btn--danger" type="submit">Delete user</button>
+            </form>
+        </details>
+    </section>
+</div>
+
+<th:block th:fragment="departmentFields(department)">
+    <label>Name <input name="name" maxlength="255" required th:value="${department?.name}"></label>
+    <label>Code <input name="code" pattern="[A-Za-z0-9_\-]{1,16}" required th:value="${department?.code}"></label>
+    <label>Display order
+        <input name="stepOrder" type="number" data-type="number" min="1" required th:value="${department?.stepOrder}">
+    </label>
+    <label>Active
+        <select name="active" data-type="boolean">
+            <option value="true" th:selected="${department == null || department.active}">Yes</option>
+            <option value="false" th:selected="${department != null && !department.active}">No</option>
+        </select>
+    </label>
+</th:block>
+
+<th:block th:fragment="identity(user)">
+    <label>Full name <input name="fullName" maxlength="255" required th:value="${user?.fullName}"></label>
+    <label>Email <input type="email" name="email" maxlength="255" required th:value="${user?.email}"></label>
+    <label>
+        <span th:text="${user == null ? 'Password' : 'New password (optional)'}">Password</span>
+        <input type="password" name="password" data-type="nullable" autocomplete="new-password"
+               minlength="8" maxlength="72" th:required="${user == null}">
+    </label>
+    <label>Enabled
+        <select name="enabled" data-type="boolean">
+            <option value="true" th:selected="${user == null || user.enabled}">Yes</option>
+            <option value="false" th:selected="${user != null && !user.enabled}">No</option>
+        </select>
+    </label>
+</th:block>
+
+<th:block th:fragment="role(user)">
+    <label>Role
+        <select name="role">
+            <option th:each="role : ${T(com.clearpath.entity.RoleName).values()}"
+                    th:value="${role}" th:text="${role}"
+                    th:selected="${user != null && user.roles.contains(role)}"></option>
+        </select>
+    </label>
+</th:block>
+
+<th:block th:fragment="profile(user)">
+    <label>Roll number (required for students)
+        <input name="rollNo" data-type="nullable" maxlength="255" th:value="${user?.rollNo}">
+    </label>
+    <label>Student type (required for students)
+        <select name="studentType" data-type="nullable">
+            <option value="">None</option>
+            <option value="RESIDENT" th:selected="${user?.studentType?.name() == 'RESIDENT'}">Resident</option>
+            <option value="NON_RESIDENT" th:selected="${user?.studentType?.name() == 'NON_RESIDENT'}">Non-resident</option>
+        </select>
+    </label>
+    <label>Department (required for officers)
+        <select name="departmentId" data-type="number">
+            <option value="">None</option>
+            <option th:each="department : ${departments}" th:value="${department.id}"
+                    th:text="${department.name}" th:selected="${user?.departmentId == department.id}"></option>
+        </select>
+    </label>
+</th:block>
+</html>
