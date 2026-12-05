@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Pending approvals', ~{::section})}">
+<section>
+    <div class="page-header">
+        <div class="page-header-brand">
+            <img class="page-header-logo" th:src="@{/assets/kuet-logo.png}" alt="KUET Logo">
+            <div>
+                <h1>Pending approvals</h1>
+                <p>Review student no-dues clearance steps assigned to your department</p>
+            </div>
+        </div>
+        <span class="badge badge--hero" th:text="|${pending.size()} pending|">0 pending</span>
+    </div>
+
+    <p class="empty-state" th:if="${pending.isEmpty()}">
+        No steps are ready for your department right now.
+    </p>
+
+    <article class="card" th:each="step : ${pending}">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title" th:text="|Request #${step.requestId} · Step ${step.stepOrder}|">Request</h2>
+                <div class="meta-row">
+                    <span th:text="|Student: ${step.studentName} (${step.rollNo})|">Student</span>
+                    <span>Submitted <time th:datetime="${step.submittedAt}" th:text="${step.submittedAt}"></time></span>
+                </div>
+            </div>
+            <span class="badge" data-status="PENDING" th:text="${step.departmentCode}">DEPT</span>
+        </div>
+
+        <p class="reason-box" th:text="${step.reason}"></p>
+
+        <form method="post" data-api th:action="@{/api/approvals/{id}/approve(id=${step.id})}">
+            <label>Remark (required to reject)
+                <textarea name="remark" rows="2" maxlength="1000"
+                          placeholder="Optional note for approval, or reason for rejection"></textarea>
+            </label>
+            <div class="button-row">
+                <button class="btn" type="submit">Approve</button>
+                <button class="btn btn--danger" type="submit"
+                        th:formaction="@{/api/approvals/{id}/reject(id=${step.id})}"
+                        data-requires-remark>Reject</button>
+            </div>
+        </form>
+    </article>
+</section>
+</html>
