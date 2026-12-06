@@ -45,7 +45,7 @@ public class SecurityConfig {
         var register = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/auth/register");
         var login = new LoginUrlAuthenticationEntryPoint("/login");
         http.authorizeHttpRequests(rules -> rules
-                    .requestMatchers("/login", "/register", "/assets/**", "/actuator/health").permitAll()
+                    .requestMatchers("/login", "/register", "/assets/**", "/actuator/health","/actuator/prometheus").permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
                     .requestMatchers("/student", "/api/requests/my").hasRole("STUDENT")
                     .requestMatchers(HttpMethod.GET, "/api/requests/*").hasAnyRole("STUDENT", "OFFICER", "ADMIN")
