@@ -1,3 +1,4 @@
+
 services:
   db:
     image: postgres:16
@@ -12,6 +13,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 12
+
   app:
     build: .
     depends_on:
@@ -24,6 +26,7 @@ services:
       ADMIN_EMAIL: "${ADMIN_EMAIL:?Set ADMIN_EMAIL in .env}"
       ADMIN_PASSWORD: "${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}"
       PORT: "${PORT:-8080}"
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: "health,info,prometheus"
     ports:
       - "${PORT:-8080}:${PORT:-8080}"
     healthcheck:
@@ -32,5 +35,37 @@ services:
       timeout: 5s
       retries: 6
       start_period: 30s
+
+  prometheus:
+    image: prom/prometheus:latest
+    depends_on:
+      app:
+        condition: service_healthy
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+
+  grafana:
+    image: grafana/grafana:latest
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./monitoring/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+
 volumes:
   clearpath-data:
+  prometheus-data:
+  grafana-data:
